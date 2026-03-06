@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Earn Dollars</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body { background-color: #1a1a1a; color: white; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        h1 { color: #00ff88; font-size: 24px; }
+        .balance-card { background: #2a2a2a; padding: 20px; border-radius: 20px; text-align: center; width: 80%; margin-bottom: 30px; border: 1px solid #333; }
+        .btn { background: linear-gradient(135deg, #0088cc, #005588); color: white; border: none; padding: 15px 30px; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; width: 80%; transition: 0.2s; }
+        .btn:active { transform: scale(0.95); }
+    </style>
+</head>
+<body>
+
+    <h1>Гроші за рекламу 💰</h1>
+    
+    <div class="balance-card">
+        <div style="color: #aaa; margin-bottom: 5px;">Твій заробіток за сесію:</div>
+        <div id="session-balance" style="font-size: 32px; font-weight: bold;">$0.00</div>
+    </div>
+
+    <button class="btn" onclick="watchAd()">Дивитись рекламу (+5¢)</button>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Розгортаємо вікно на весь екран
+
+        // Отримуємо user_id з посилання, яке прислав бот
+        const urlParams = new URLSearchParams(window.location.search);
+        const userId = urlParams.get('user_id');
+
+        let sessionEarned = 0;
+
+        async function watchAd() {
+            // Тут буде AdsGram, а поки що імітуємо успішний перегляд
+            alert("Реклама завершена! Нараховуємо 0.05$...");
+
+            if (!userId) {
+                alert("Помилка: ID користувача не знайдено!");
+                return;
+            }
+
+            try {
+                // Відправляємо запит на твій сервер (bot.py)
+                // Заміни 'localhost' на свою IP або посилання, якщо деплоїш сервер
+                const response = await fetch('http://localhost:8080/reward', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId })
+                });
+
+                if (response.ok) {
+                    sessionEarned += 0.05;
+                    document.getElementById('session-balance').innerText = `$${sessionEarned.toFixed(2)}`;
+                    tg.HapticFeedback.notificationOccurred('success'); // Вібрація при успіху
+                }
+            } catch (error) {
+                console.error("Помилка нарахування:", error);
+                alert("Не вдалося з'єднатися з сервером бота.");
+            }
+        }
+    </script>
+</body>
+</html>
